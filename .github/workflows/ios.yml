@@ -9,12 +9,12 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Prepare web assets
         run: |
           mkdir -p app/www
@@ -23,7 +23,7 @@ jobs:
         working-directory: app
         run: |
           npm init -y >/dev/null
-          npm install @capacitor/core@6 @capacitor/ios@6 @capacitor/cli@6
+          npm install @capacitor/core@7 @capacitor/ios@7 @capacitor/cli@7
           npx cap init "Etch TS" com.seongminmoon.etchts --web-dir www
           npx cap add ios
           npx cap sync ios
