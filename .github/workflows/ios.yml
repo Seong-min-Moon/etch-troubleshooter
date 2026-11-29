@@ -1,0 +1,54 @@
+# 웹앱(index.html)을 Capacitor로 감싼 iOS 앱(IPA, 서명 안 됨)을 빌드해 Release "ios-latest"에 올린다.
+# 아이폰 설치는 AltStore/AltServer가 사용자 Apple ID로 서명하며 진행한다.
+name: iOS IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Prepare web assets
+        run: |
+          mkdir -p app/www
+          cp index.html manifest.webmanifest sw.js *.png app/www/
+      - name: Create Capacitor iOS project
+        working-directory: app
+        run: |
+          npm init -y >/dev/null
+          npm install @capacitor/core@6 @capacitor/ios@6 @capacitor/cli@6
+          npx cap init "Etch TS" com.seongminmoon.etchts --web-dir www
+          npx cap add ios
+          npx cap sync ios
+      - name: App icon and display name
+        run: |
+          ICON=app/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+          sips -z 1024 1024 icon-512.png --out "$ICON"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Etch TS" app/ios/App/App/Info.plist || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Etch TS" app/ios/App/App/Info.plist
+      - name: Build unsigned IPA
+        working-directory: app/ios/App
+        run: |
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry "$GITHUB_WORKSPACE/EtchTS.ipa" Payload
+          ls -la "$GITHUB_WORKSPACE/EtchTS.ipa"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EtchTS-ipa
+          path: EtchTS.ipa
+      - name: Publish to release ios-latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-latest --yes --cleanup-tag || true
+          gh release create ios-latest EtchTS.ipa --title "iOS app (latest)" --notes "AltStore/AltServer로 설치하는 iOS 앱. 커밋 ${GITHUB_SHA::7}" --latest
