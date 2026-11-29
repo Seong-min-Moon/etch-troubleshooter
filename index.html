@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta name="theme-color" content="#0b0d10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Etch TS"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Etch Troubleshooter</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  :root{
+    --bg:#0b0d10;--surface:#121519;--surface-2:#171b20;--line:rgba(255,255,255,.07);--line-strong:rgba(255,255,255,.12);
+    --text:#ececee;--text-2:#a1a7b0;--text-3:#6b727c;
+    --accent:#5eb8e0;--accent-ink:#04202d;--ok:#5fcf8f;--warn:#e6b25a;--danger:#ef7272;
+    --r-sm:6px;--r:10px;--r-lg:14px;
+    --ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+  body{margin:0;font-family:"Pretendard Variable","Pretendard","Malgun Gothic",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;font-size:14px;letter-spacing:-.005em}
+  ::selection{background:rgba(94,184,224,.3)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  header{position:sticky;top:0;z-index:10;padding:14px 28px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:rgba(11,13,16,.82);backdrop-filter:blur(12px) saturate(140%)}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(140deg,#5eb8e0,#3a6fd8);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+  header h1{font-size:15px;font-weight:600;margin:0;letter-spacing:-.01em}
+  header small{display:block;color:var(--text-3);font-size:12px}
+  main{max-width:880px;margin:0 auto;padding:28px 28px 80px}
+
+  .banner{display:flex;gap:10px;border:1px solid rgba(230,178,90,.18);background:rgba(230,178,90,.06);color:#d9c39c;padding:11px 14px;border-radius:var(--r);font-size:12.5px;line-height:1.55;margin-bottom:24px}
+  .banner b{color:#f0d9ac;font-weight:600}
+
+  .tabs{position:relative;display:inline-flex;gap:2px;padding:3px;margin-bottom:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+  .tabs button{position:relative;z-index:1;background:none;color:var(--text-2);border:0;padding:7px 14px;border-radius:7px;cursor:pointer;font:inherit;font-size:13px;font-weight:500;transition:color .2s var(--ease-out)}
+  .tabs button:hover{color:var(--text)}
+  .tabs button.active{color:var(--text)}
+  .tab-ind{position:absolute;z-index:0;top:3px;bottom:3px;left:0;border-radius:7px;background:var(--surface-2);box-shadow:0 0 0 1px var(--line-strong),0 1px 2px rgba(0,0,0,.4);transition:transform .3s var(--ease-out),width .3s var(--ease-out)}
+
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;margin-bottom:20px}
+  label{display:block;font-size:12px;font-weight:500;color:var(--text-2);margin:14px 0 6px}
+  .panel>label:first-child,.panel>p+label{margin-top:0}
+  textarea,input,select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:10px 12px;font:inherit;transition:border-color .15s var(--ease-out),box-shadow .15s var(--ease-out)}
+  textarea::placeholder,input::placeholder{color:var(--text-3)}
+  textarea:hover,input:hover,select:hover{border-color:rgba(255,255,255,.18)}
+  textarea:focus,input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(94,184,224,.15)}
+  textarea{min-height:96px;resize:vertical}
+  select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b727c' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center}
+
+  button.primary,button.ghost,.btn-file{font:inherit;font-size:13px;font-weight:500;border-radius:var(--r-sm);padding:8px 14px;cursor:pointer;transition:transform .16s var(--ease-out),background-color .15s var(--ease-out),border-color .15s var(--ease-out);user-select:none}
+  button.primary{background:var(--text);color:#0b0d10;border:0;font-weight:600;padding:8px 18px}
+  button.primary:hover{background:#fff}
+  button.ghost,.btn-file{background:transparent;color:var(--text);border:1px solid var(--line-strong)}
+  button.ghost:hover,.btn-file:hover{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.2)}
+  button:active,.btn-file:active{transform:scale(.97)}
+  .btn-file{display:inline-block;margin:0}
+  kbd{font-family:inherit;font-size:11px;color:var(--text-3);border:1px solid var(--line-strong);border-radius:4px;padding:0 5px}
+
+  .results-head{display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px 12px}
+  .results-head h2{font-size:13px;font-weight:600;margin:0;color:var(--text-2)}
+  .result{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);margin-bottom:10px;overflow:hidden;animation:enter .4s var(--ease-out) both;animation-delay:calc(var(--i,0) * 50ms);transition:border-color .2s var(--ease-out)}
+  .result:hover{border-color:var(--line-strong)}
+  .result.top{border-color:rgba(94,184,224,.35);box-shadow:0 0 0 1px rgba(94,184,224,.08),0 8px 24px -12px rgba(94,184,224,.25)}
+  @keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .result>summary{padding:14px 16px;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;list-style:none}
+  .result>summary::-webkit-details-marker{display:none}
+  .rank{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--text-2);background:var(--surface-2);border:1px solid var(--line-strong);font-variant-numeric:tabular-nums}
+  .result.top .rank{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+  .s-title{font-weight:600;font-size:14.5px;letter-spacing:-.01em}
+  .s-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px;align-items:center}
+  .s-right{display:flex;align-items:center;gap:12px}
+  .meter{width:44px;height:4px;border-radius:2px;background:var(--surface-2);overflow:hidden}
+  .meter i{display:block;height:100%;background:var(--accent);border-radius:2px;transform-origin:left;animation:grow .6s var(--ease-out) both;animation-delay:calc(var(--i,0) * 50ms + 150ms)}
+  @keyframes grow{from{transform:scaleX(0)}}
+  .chev{width:16px;height:16px;color:var(--text-3);transition:transform .25s var(--ease-out)}
+  .result[open] .chev{transform:rotate(180deg)}
+  .prog{font-size:11.5px;color:var(--text-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .prog.done{color:var(--ok)}
+
+  .tag{display:inline-flex;align-items:center;font-size:11px;line-height:18px;padding:0 7px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--text-2)}
+  .tag.mine{border-color:rgba(95,207,143,.3);color:var(--ok);background:rgba(95,207,143,.06)}
+  .tag.hit{color:var(--text-3);background:none;border-style:dashed}
+
+  .body{padding:4px 16px 16px 52px;animation:reveal .3s var(--ease-out)}
+  @keyframes reveal{from{opacity:0;transform:translateY(-4px)}}
+  .sym{color:var(--text-2);font-size:13px;margin:0 0 4px}
+  .body h4{margin:18px 0 8px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+  .body ul{margin:0;padding-left:16px;color:var(--text-2)}
+  .body li{margin:3px 0}
+  .body li::marker{color:var(--text-3)}
+  .tier{margin-bottom:6px}
+  .tier-label{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text-3);margin:10px 0 2px}
+  .tier-label::after{content:"";flex:1;height:1px;background:var(--line)}
+  .step{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;margin:0 -8px;border-radius:var(--r-sm);cursor:pointer;font-size:13.5px;color:var(--text);transition:background-color .15s var(--ease-out)}
+  .step:hover{background:rgba(255,255,255,.03)}
+  .step input{appearance:none;flex:none;width:16px;height:16px;margin:3px 0 0;padding:0;border:1.5px solid var(--text-3);border-radius:4px;background:transparent;display:grid;place-items:center;cursor:pointer;transition:background-color .15s var(--ease-out),border-color .15s var(--ease-out),transform .15s var(--ease-out)}
+  .step input:active{transform:scale(.88)}
+  .step input::after{content:"";width:8px;height:4px;border-left:2px solid var(--accent-ink);border-bottom:2px solid var(--accent-ink);transform:rotate(-45deg) translate(1px,-1px) scale(0);transition:transform .2s var(--ease-out)}
+  .step input:checked{background:var(--ok);border-color:var(--ok)}
+  .step input:checked::after{transform:rotate(-45deg) translate(1px,-1px) scale(1)}
+  .step span{transition:color .2s var(--ease-out)}
+  .step input:checked+span{color:var(--text-3);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.2)}
+  .lvl{display:inline-block;font-size:10.5px;font-weight:600;padding:0 6px;line-height:17px;border-radius:4px}
+  .lvl.L1{background:rgba(95,207,143,.12);color:var(--ok)} .lvl.L2{background:rgba(94,184,224,.12);color:var(--accent)} .lvl.L3{background:rgba(230,178,90,.12);color:var(--warn)}
+  .callout{display:flex;gap:10px;padding:10px 12px;border-radius:var(--r-sm);font-size:12.5px;margin-top:10px;line-height:1.55}
+  .callout b{flex:none;font-weight:600}
+  .callout.esc{background:rgba(230,178,90,.06);color:#d9c39c;border:1px solid rgba(230,178,90,.14)} .callout.esc b{color:var(--warn)}
+  .callout.safety{background:rgba(239,114,114,.06);color:#e5b4b4;border:1px solid rgba(239,114,114,.16)} .callout.safety b{color:var(--danger)}
+
+  .muted{color:var(--text-3);font-size:12.5px}
+  #msg,#a-msg{transition:opacity .2s var(--ease-out)}
+  .empty{text-align:center;padding:36px 20px;color:var(--text-3);font-size:13px}
+  .hidden{display:none}
+  section{animation:fade .25s var(--ease-out)}
+  @keyframes fade{from{opacity:0}}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td,th{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+  th{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+  tr:last-child td{border-bottom:0}
+
+  @media(max-width:700px){
+    header{padding:12px 16px} main{padding:20px 16px 60px}
+    .row{grid-template-columns:1fr} .body{padding-left:16px}
+    .meter{display:none} .tabs{display:flex} .tabs button{flex:1}
+    .step{padding:9px 8px}
+  }
+  /* 휴대폰·Artifact 대응 */
+  :root{color-scheme:dark}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:11;background:var(--bg)}
+  header{top:env(safe-area-inset-top,0px);padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px))}
+  main{padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px))}
+  .sync{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-3)}
+  .sync::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--text-3)}
+  .sync.ok{color:var(--ok)} .sync.ok::before{background:var(--ok)}
+  #promptOut{margin-top:10px;min-height:140px;font-size:12px}
+  #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);opacity:0;pointer-events:none;z-index:20;background:var(--surface-2);border:1px solid var(--line-strong);color:var(--text);padding:10px 16px;border-radius:999px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.4);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out);max-width:calc(100% - 32px)}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  @media(max-width:700px){
+    header,main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+    header h1 .tag,.kbd-hint{display:none}
+    textarea,input,select{font-size:16px} /* iOS 확대 방지 */
+    button.primary,button.ghost,.btn-file{padding-block:10px}
+  }
+  @media(hover:none){.kbd-hint{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo"></div><div><h1>Etch Troubleshooter <span class="tag">Conductor Etch</span></h1>
+  <small><span id="sync" class="sync">이 기기에만 저장</span></small></div></div>
+  <div class="btns" style="margin:0">
+    <button class="ghost" onclick="exportKB()">내보내기</button>
+    <label class="btn-file">가져오기<input type="file" accept=".json" class="hidden" onchange="importKB(event)"></label>
+  </div>
+</header>
+<main>
+  <div class="banner"><span>⚠</span><span>기본 지식베이스는 공개된 플라즈마 식각 일반 지식 기반의 <b>범용 가이드</b>입니다. 실제 작업은 사이트 SOP, 장비사 공식 매뉴얼/알람 가이드, LOTO·가스·RF 안전 규정을 우선하세요. 회사 기밀(레시피, 내부 알람 코드 해석 등)은 사내 보안 규정이 허용하는 범위에서만 '내 케이스'에 입력하세요.</span></div>
+
+  <div class="tabs">
+    <button class="active" data-tab="diag">진단</button>
+    <button data-tab="add">내 케이스 추가</button>
+    <button data-tab="list">지식베이스</button>
+    <span class="tab-ind"></span>
+  </div>
+
+  <!-- 진단 -->
+  <section id="tab-diag">
+    <div class="panel">
+      <label>증상 / 알람 / 상황 (자유 입력, 한/영 혼용 가능)</label>
+      <textarea id="q" placeholder="예) PM 후 CH-B ER이 5% 낮고 center-fast 경향. Source reflected power 가끔 튐."></textarea>
+      <div class="row">
+        <div><label>모듈 (선택)</label>
+          <select id="mod"><option value="">전체</option></select></div>
+        <div><label>발생 시점 (선택)</label>
+          <select id="when">
+            <option value="">모름/해당없음</option>
+            <option value="pm">PM / 웻클린 직후</option>
+            <option value="gradual">점진적 (RF hour 누적)</option>
+            <option value="sudden">갑자기 / 특정 웨이퍼</option>
+            <option value="recipe">레시피 변경 후</option>
+          </select></div>
+      </div>
+      <div class="btns">
+        <button class="primary" onclick="diagnose()">진단</button>
+        <button class="ghost" onclick="copyPrompt()">AI 프롬프트 복사</button>
+        <span class="muted kbd-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+        <span id="msg" class="muted"></span>
+      </div>
+      <textarea id="promptOut" readonly hidden></textarea>
+    </div>
+    <div id="results"></div>
+  </section>
+
+  <!-- 내 케이스 -->
+  <section id="tab-add" class="hidden">
+    <div class="panel">
+      <p class="muted" style="margin-top:0">현장에서 해결한 케이스를 쌓을수록 진단이 정확해집니다. 키워드는 쉼표로 구분 (예: 반사파, reflected, matcher).</p>
+      <label>제목</label><input id="a-title">
+      <div class="row">
+        <div><label>모듈</label><select id="a-mod"></select></div>
+        <div><label>키워드 (쉼표 구분)</label><input id="a-kw"></div>
+      </div>
+      <label>증상 설명</label><textarea id="a-sym"></textarea>
+      <label>원인 후보 (줄바꿈 구분)</label><textarea id="a-causes"></textarea>
+      <label>액션아이템 (줄바꿈 구분, 앞에 L1/L2/L3 붙이면 난이도 표시. 예: "L1 Leak-up rate 측정")</label><textarea id="a-actions"></textarea>
+      <label>에스컬레이션 기준 (선택)</label><input id="a-esc">
+      <div class="btns"><button class="primary" onclick="addCase()">저장</button><span id="a-msg" class="muted"></span></div>
+    </div>
+  </section>
+
+  <!-- 목록 -->
+  <section id="tab-list" class="hidden">
+    <div class="panel"><table id="kbtable"></table></div>
+  </section>
+</main>
+
+<script>
+const MODULES = {
+  process:"공정 결과 (ER/CD/균일도/프로파일)",
+  defect:"파티클 / 디펙트",
+  rf:"RF (Source/Bias/Matcher)",
+  esc:"ESC / 척킹 / He 쿨링 / 온도",
+  vacuum:"진공 / 압력 / 펌핑",
+  gas:"가스 공급 / MFC",
+  endpoint:"Endpoint (OES 등)",
+  transfer:"웨이퍼 이송 / 로봇 / 리프트핀",
+  chamber:"챔버 컨디션 / PM / 매칭"
+};
+// L1: 운영/데이터 확인(비침습)  L2: 진단 테스트/교정  L3: 하드웨어 개입(PM/부품교체, 벤트 필요)
+const BASE_KB = [
+{id:"er-drift",mod:"process",title:"식각률(ER) 드리프트 / 저하",
+ kw:["er","etch rate","식각률","에치레이트","drift","드리프트","저하","느려","rate low","rate high"],
+ sym:"모니터 웨이퍼 ER이 기준 대비 점진적으로 이동하거나, PM 후 계단식으로 변함.",
+ causes:["챔버 벽/라이너 폴리머 축적 → 래디컬 손실률 변화 (RF hour 누적형)","PM 후 시즈닝 부족 (벽 상태 미안정)","Source/Bias 실전력 편차 (생성기 출력 교정, 매처 손실 증가)","MFC 유량 편차, 가스 라인 오염/수분","ESC/웨이퍼 온도 변화 (He 압력, 칠러 온도)","소모품 마모 (엣지링/포커스링, 샤워헤드/가스 노즐, 윈도우)"],
+ actions:["L1 ER 추이를 RF hour / PM 이력 / 웨이퍼 카운트와 같이 플롯 → 점진형인지 계단형인지 구분","L1 동일 레시피 FDC 트레이스(Fwd/Ref power, Vdc/Vpp, 압력, TV position, He flow, ESC 온도) 정상 시점과 오버레이","L1 다른 챔버(매칭 챔버)와 동일 모니터로 교차 비교 → 챔버 고유 문제인지 확인","L2 MFC ROR(rate-of-rise) / 유량 검증, 가스 라인 퍼지","L2 RF 생성기 출력 캘리브레이션 확인 (외부 미터/로드 사용 가능 시)","L2 시즈닝 웨이퍼 추가 후 재측정 → 회복되면 벽 컨디션 원인","L3 소모품 사용시간 확인 후 교체 (엣지링, 윈도우/라이너 등) 및 웻클린"],
+ esc:"시즈닝·교정 후에도 기준 미회복, 또는 다수 챔버 동시 변화(가스/설비 공통 원인 의심) 시 공정/설비 엔지니어 공동 분석.",
+ safety:"웻클린·부품 교체 시 LOTO, 챔버 퍼지/벤트 절차, 잔류 할로겐 부산물(HBr/Cl계) 대비 PPE 필수."},
+{id:"unif",mod:"process",title:"균일도(Uniformity) 악화 / Center-Edge 편차",
+ kw:["균일도","uniformity","unif","center","edge","센터","엣지","center fast","edge fast","radial","방사","nu","% nu","3 sigma"],
+ sym:"웨이퍼 내 ER/CD 분포가 center-fast/edge-fast 또는 비대칭(한쪽 치우침).",
+ causes:["엣지링/포커스링 마모 → 엣지 쉬스 형상 변화 (edge 편차가 RF hour와 함께 증가)","ESC 다중 존 온도 편차 / 존별 He 압력 이상","가스 center/edge 분배비(튜닝 가스) 편차","Source 코일/전력 분배 이상, 매처 튜닝 위치 변화","비대칭 패턴: 웨이퍼 센터링 오프셋, 리프트핀/슬릿밸브 방향 영향, 펌핑 비대칭, 국부 오염"],
+ actions:["L1 맵을 방사형(radial)인지 비대칭(azimuthal)인지 분류 — 원인 갈래가 완전히 다름","L1 엣지링 RF hour 확인, 엣지 편차 추이와 상관 확인","L1 ESC 존별 온도/He 압력·유량 로그 확인 (존 간 차이, 이전 대비 변화)","L2 가스 분배비 / 튜닝 파라미터 설정·실측 확인","L2 비대칭이면 웨이퍼 센터링(로봇 핸드오프 캘리브레이션) 점검, notch 방향과 패턴 관계 확인","L3 엣지링 교체, ESC 표면 점검/클린, 필요 시 ESC 교체 검토"],
+ esc:"엣지링 교체·센터링 보정 후에도 비대칭 지속 시 하드웨어(ESC/소스) 정밀 점검 요청.",
+ safety:"엣지링·ESC 취급 시 표면 손상/오염 주의, 벤트 전 쿨다운 대기."},
+{id:"cd-profile",mod:"process",title:"CD Shift / 프로파일 이상 (Bowing, Taper, Notching, Footing)",
+ kw:["cd","bias","프로파일","profile","bowing","보잉","taper","테이퍼","notch","노칭","footing","풋팅","undercut","언더컷","측벽","sidewall","selectivity","선택비","마스크","mask loss"],
+ sym:"CD가 타깃에서 이동하거나 단면 프로파일 형상이 변함. 선택비 저하 동반 가능.",
+ causes:["패시베이션(측벽 폴리머) vs 식각 밸런스 변화 — 가스비, 압력, 웨이퍼 온도","Bias 전력/이온에너지 변화 (Vdc/Vpp 이동), 펄스 듀티/주파수 설정 변화","웨이퍼 온도 상승 → 측벽 보호 약화 → bowing/undercut","인입 웨이퍼 변화 (마스크 CD, 막두께, 이전 공정)","챔버 벽 상태에 따른 래디컬 조성 변화"],
+ actions:["L1 인입(pre) CD/막두께 데이터 먼저 확인 — 식각 외 원인 배제","L1 Bias 관련 FDC(Vdc, Vpp, reflected) 및 ESC 온도 트렌드 확인","L1 문제 시작 시점과 PM/레시피/소모품 변경 이력 대조","L2 매칭 챔버 또는 기준 챔버로 split 진행해 챔버 기인인지 확인","L2 시즈닝 후 재평가","L3 (공정 엔지니어 협의) 레시피 미세 튜닝은 변경관리 절차 거쳐 진행"],
+ esc:"인입 정상·하드웨어 FDC 정상인데 CD 이동 지속 시 공정 엔지니어에게 이관 (레시피 변경 영역).",
+ safety:""},
+{id:"particle",mod:"defect",title:"파티클 / 디펙트 증가",
+ kw:["파티클","particle","defect","디펙트","adder","애더","오염","contamination","flake","박리","fall-on","particle count","pcount","스크래치"],
+ sym:"파티클 모니터(PWP) adder 증가 또는 제품 디펙트 맵 이상.",
+ causes:["챔버 벽/라이너 폴리머 박리 (PM 주기 초과, 열 사이클)","소모품(엣지링, 윈도우, 노즐) 표면 열화·코팅 손상","아킹에 의한 국부 손상/스퍼터","펌프다운/벤트 시 난류(속도 과다)","이송 경로(로봇 블레이드, 로드락, 슬릿밸브 O-ring) 마찰","ESC 표면 오염, 리프트핀 마모"],
+ actions:["L1 디펙트 맵 형상 분류: 랜덤/엣지 집중/특정 위치/스크래치형 → 공정 기인 vs 이송 기인","L1 SEM/EDX 성분 분석 요청 (Al/Y/F/C/Si 등 성분으로 발생원 추정)","L1 플라즈마 없이 이송만 한 웨이퍼(no-plasma cycle) vs 공정 웨이퍼 비교","L2 펌프/벤트 slow-pump·slow-vent 설정 확인","L2 FDC에서 아킹 흔적(반사파 스파이크, Vdc 급변) 확인","L3 웻클린, 소모품 교체, 슬릿밸브 O-ring/로봇 블레이드 점검"],
+ esc:"성분 분석에서 챔버 부품 모재(예: 코팅 성분) 검출 시 부품 열화 → 부품 교체/공급사 분석 요청.",
+ safety:"웻클린 시 화학약품·부산물 노출 주의, 전용 PPE 및 환기."},
+{id:"arcing",mod:"rf",title:"아킹(Arcing) / 마이크로 아크",
+ kw:["arc","arcing","아킹","아크","spark","스파크","burn","탄 자국","번","micro arc","방전"],
+ sym:"반사파 순간 스파이크, Vdc 급변, 웨이퍼/부품에 탄 자국·피팅, 국부 파티클.",
+ causes:["절연 부품(엣지링, 커플링링, 윈도우) 크랙·코팅 손상","ESC 표면 손상/오염, He 홀 주변 방전 (He 압력 과다 시)","부품 체결 불량 → 갭/접촉 불량","웨이퍼 자체 문제 (배면 막, 충전 상태)","과도한 bias 전력 또는 급격한 RF 램프"],
+ actions:["L1 아킹 발생 스텝·시점을 FDC로 특정 (점화/스텝 전환/특정 bias 스텝)","L1 웨이퍼 배면·엣지 및 부품 탄 자국 위치 매핑","L2 He 압력 설정/실측 및 누설 확인, ESC 척킹 전압 확인","L2 RF 램프 속도/스텝 전환 조건 확인","L3 벤트 후 엣지링·커플링링·ESC 표면 육안 점검, 체결 토크 확인, 손상 부품 교체"],
+ esc:"ESC 표면 손상 확인 시 사용 중단 및 교체 검토 — 지속 사용 시 웨이퍼 손상 확산.",
+ safety:"RF 계통 점검은 반드시 RF OFF·LOTO 후, 커패시터 방전 확인."},
+{id:"src-reflect",mod:"rf",title:"Source RF 반사파 증가 / 매처 튜닝 실패",
+ kw:["reflected","reflect","반사파","반사","matcher","매처","매칭박스","tune","튜닝","match fail","source","소스","icp","coil","코일","fwd","forward","load","tune position","캐패시터"],
+ sym:"Source 반사파 상승, 매처가 정위치 수렴 못함, 튜닝 시간 증가, 플라즈마 불안정.",
+ causes:["매처 가변 커패시터/모터 마모, 리미트 근접","RF 케이블/커넥터 접촉 불량, 발열","챔버 임피던스 변화 (윈도우/벽 컨디션, 압력·가스 조건 변경)","생성기 이상(출력 불안정)","코일/윈도우 주변 구성 부품 체결 상태"],
+ actions:["L1 매처 Load/Tune 포지션 트렌드 확인 — 리미트 근접이면 하드웨어/임피던스 이동 의심","L1 특정 레시피/스텝에서만인지, 전 레시피에서인지 구분","L1 PM 이력과 상관 확인 (윈도우·라이너 교체 직후 등)","L2 매처 프리셋(initial position) 값 검토, 오토튠 동작 확인","L2 생성기를 더미 로드에 연결해 출력 안정성 확인(가능 시)","L3 RF 케이블/커넥터 점검·재체결, 매처 커패시터/모터 점검·교체"],
+ esc:"더미 로드에서도 생성기 출력 불안정 → 생성기 수리/교체 요청.",
+ safety:"고전압 RF — 반드시 RF OFF, LOTO, 방전 확인 후 커넥터 접근. 화상(발열 커넥터) 주의."},
+{id:"bias",mod:"rf",title:"Bias RF 이상 / Vdc·Vpp 변동",
+ kw:["bias","바이어스","vdc","vpp","dc bias","self bias","셀프바이어스","bias reflected","bias power","bottom rf","lf","pulse","펄스"],
+ sym:"Bias 전력 대비 Vdc/Vpp가 기준과 다름, bias 반사파 증가, 펄스 모드에서 불안정.",
+ causes:["엣지링/ESC 주변 부품 변화 → 접지 면적·임피던스 변화","Bias 매처 이상, 케이블 문제","ESC 내부 전극/RF 경로 이상","펄스 동기(소스-바이어스) 설정 문제","벽 폴리머 축적으로 인한 접지 경로 변화"],
+ actions:["L1 Vdc/Vpp vs bias 전력 상관을 정상 시점과 비교 (선형성 깨짐 여부)","L1 엣지링 교체/RF hour와 Vdc 추이 상관 확인","L1 펄스 레시피라면 듀티·주파수·동기 설정 확인","L2 bias 매처 포지션 및 튜닝 동작 확인","L3 bias 경로 케이블·커넥터·ESC RF 연결부 점검"],
+ esc:"부품 교체 후에도 Vdc 회복 안 되면 ESC/bias 경로 하드웨어 진단 요청.",
+ safety:"RF OFF·LOTO 후 점검."},
+{id:"chuck-he",mod:"esc",title:"척킹 실패 / Backside He 누설(He flow 높음)",
+ kw:["chuck","척킹","척","esc","he","헬륨","helium","backside","배면","he leak","he flow","he 누설","clamp","정전척","esc voltage","척킹 전압"],
+ sym:"He 유량이 상한 초과 또는 He 압력 미달 알람, 웨이퍼 온도 상승, 척킹 인터락.",
+ causes:["웨이퍼 배면 오염/휨(warpage)/배면 막 특성","ESC 표면 오염·마모·파티클 (밀봉 밴드 손상)","척킹 전압 미인가 또는 전압 부족 (ESC 전원 이상)","He 라인 누설/압력 제어기 이상","웨이퍼 오정렬(센터링 불량)로 실 밴드 이탈"],
+ actions:["L1 특정 웨이퍼/로트에서만인지 확인 — 웨이퍼 배면·휨 문제 배제","L1 He flow/pressure 및 척킹 전압·전류 로그 확인","L1 센터링 상태 확인 (이송 위치 오프셋)","L2 베어 실리콘 테스트 웨이퍼로 He leak 테스트 → 정상이면 웨이퍼 기인","L2 He 라인 leak check, 압력 제어기 응답 확인","L3 ESC 표면 클린/점검, 손상 시 ESC 교체"],
+ esc:"테스트 웨이퍼로도 He flow 높음 → ESC 표면 손상 가능성 높음, 하드웨어 교체 검토.",
+ safety:"ESC 고전압 — 전원 차단 및 잔류 전하 방전 확인."},
+{id:"dechuck",mod:"esc",title:"디척킹 실패 / 웨이퍼 스티킹·튐·슬라이딩",
+ kw:["dechuck","디척","디척킹","sticking","스티킹","stuck","붙음","웨이퍼 튐","jump","pop","sliding","슬라이딩","잔류전하","residual","lift pin","리프트핀"],
+ sym:"리프트 시 웨이퍼가 붙어 있음, 튀거나 위치 이탈, 리프트핀 과부하 알람, 웨이퍼 파손.",
+ causes:["잔류 전하 — 디척 시퀀스(역전압, 디척 플라즈마) 부적합","ESC 표면 상태 변화(오염, 표면 저항 변화)","웨이퍼 배면 막 특성 변화","리프트핀 동작 속도/높이·센서 이상","He 잔압 미배기"],
+ actions:["L1 발생 웨이퍼/레시피 패턴 확인 (특정 막 종류, 특정 레시피 끝 스텝)","L1 디척 스텝 파라미터와 He 배기 시퀀스 확인","L2 리프트핀 동작(속도, 높이, 센서) 점검 및 캘리브레이션","L2 디척 시퀀스 최적화는 변경관리 절차로 공정과 협의","L3 ESC 표면 점검/클린, 리프트핀 마모 점검·교체"],
+ esc:"웨이퍼 파손 발생 시 즉시 챔버 다운 → 파편 회수 및 ESC 손상 점검 후 재가동.",
+ safety:"파손 웨이퍼 파편 회수 시 절단 주의, 챔버 퍼지 후 작업."},
+{id:"pressure",mod:"vacuum",title:"챔버 압력 불안정 / 스로틀밸브(TV) 헌팅",
+ kw:["pressure","압력","throttle","스로틀","tv","헌팅","hunting","oscillat","진동","pressure fault","압력 불안정","apc","manometer","마노미터","cm gauge","baratron"],
+ sym:"설정 압력 미도달·오버슈트·진동, TV 포지션 비정상(과개방/폐쇄 근접).",
+ causes:["TV 오염/폴리머 축적, 모터·컨트롤러 이상","압력 게이지(CM) 영점 드리프트/오염","터보펌프 성능 저하(배기속도 감소)","가스 총 유량 변화","포어라인 막힘 / 백킹 펌프 이상"],
+ actions:["L1 TV 포지션 트렌드 — 동일 조건에서 점점 더 열린다면 펌핑 저하·포어라인 막힘 의심","L1 CM 게이지 영점(베이스 진공에서) 확인","L2 TV 컨트롤러 PID/learn 확인, 필요 시 TV 재교정","L2 터보 회전수·전류, 포어라인 압력 확인","L3 TV 클린/교체, 포어라인 클린, 터보/백킹 펌프 교체"],
+ esc:"터보 전류 상승·이상 진동/소음 시 즉시 정지 고려 (터보 크래시 위험).",
+ safety:"포어라인/펌프 부산물은 독성·반응성 — 전용 클린 절차, 가스 디텍터 확인."},
+{id:"leak",mod:"vacuum",title:"베이스 압력 미달 / Leak-up rate 불량",
+ kw:["leak","누설","리크","leak rate","leak-up","리크업","rate of rise","ror","base pressure","베이스","pumpdown","펌프다운","vacuum","진공","o-ring","오링"],
+ sym:"베이스 진공 미도달, leak-up rate 사양 초과, 펌프다운 시간 증가.",
+ causes:["O-ring 손상/이물(리드, 슬릿밸브, 뷰포트, 피드스루)","PM 후 체결 불량","가스 라인 밸브 내부 누설","아웃개싱(웻클린 후 수분)","He 라인/ESC 실 누설"],
+ actions:["L1 PM 직후인지 확인 — 웻클린 후라면 펌프·베이크 시간 연장 후 재측정 (아웃개싱 vs 실누설 구분)","L1 leak-up 곡선 형태: 선형=실누설, 포화형=아웃개싱","L2 He 리크 디텍터로 리드·슬릿밸브·피드스루·가스 연결부 순차 점검","L2 가스 밸브 격리 테스트(라인별 차단 후 ROR 비교)","L3 O-ring 교체, 재체결(토크 확인)"],
+ esc:"누설 위치 미발견·지속 시 가스 패널/설비 담당과 공동 점검.",
+ safety:"독성가스 라인 연관 시 가스 디텍터 확인, 라인 퍼지 후 개방."},
+{id:"mfc",mod:"gas",title:"MFC 유량 편차 / 가스 알람",
+ kw:["mfc","flow","유량","gas","가스","flow error","flow deviation","편차","verify","gas box","가스박스","valve","밸브","cl2","hbr","cf4","o2","n2","he flow"],
+ sym:"설정 대비 실유량 편차, MFC 알람, 가스 전환 시 오버슈트.",
+ causes:["MFC 제로/스팬 드리프트","부식성 가스(Cl2/HBr) 사용에 따른 MFC 내부 부식","공급 압력(레귤레이터) 변동","가스 라인 오염, 필터 막힘","밸브 응답 지연/누설"],
+ actions:["L1 공급압(입구 압력) 로그 확인 — 공통 원인 배제","L1 다른 챔버 동일 가스 상태 비교 (공급 계통 공통 문제 여부)","L2 MFC zero 확인 및 ROR 기반 유량 검증","L2 가스 라인 퍼지/사이클 퍼지","L3 MFC 교체, 필터 교체"],
+ esc:"여러 챔버 동시 → 가스 공급 설비(가스캐비닛/VMB) 담당 연락.",
+ safety:"부식성·독성 가스 — 라인 개방 전 퍼지, 가스 디텍터·SCBA 등 사이트 규정 준수."},
+{id:"endpoint",mod:"endpoint",title:"Endpoint 미검출 / 조기·지연 검출",
+ kw:["endpoint","엔드포인트","ep","oes","optical","광","signal","신호","over etch","오버에치","under etch","언더에치","window","뷰포트","interferometry"],
+ sym:"EP 타임아웃, 조기 콜, 신호 강도 저하/노이즈 증가.",
+ causes:["뷰포트/윈도우 투과율 저하 (증착·흐림)","광섬유/커넥터 문제, 분광기 노화","패턴 개방율(open area) 변화 → 신호 크기 변화","EP 알고리즘 파라미터(파장, 임계, 스무딩)와 현 조건 불일치","인입 막두께 변화"],
+ actions:["L1 원신호(raw trace) 강도 추이 확인 — 전반적 저하면 광 경로 문제","L1 제품/개방율 변경 여부 확인","L2 광섬유·커넥터 점검, 레퍼런스 광원으로 감도 확인(가능 시)","L2 EP 파라미터 재검토 (공정과 협의, 변경관리)","L3 뷰포트/윈도우 클린·교체"],
+ esc:"광 경로 정상인데 오검출 지속 시 공정 엔지니어 알고리즘 튜닝 이관.",
+ safety:"광원/레이저 사용 시 시력 보호."},
+{id:"temp",mod:"esc",title:"ESC/웨이퍼 온도 이상 / 칠러 알람",
+ kw:["temp","temperature","온도","chiller","칠러","coolant","냉각수","heater","히터","zone","존","overheat","과열","tc","thermocouple"],
+ sym:"ESC 존 온도 편차, 설정 미도달, 칠러 유량/온도 알람.",
+ causes:["칠러 유량 저하(필터 막힘, 펌프 이상), 냉매 부족","히터 존 단선/컨트롤러 이상","온도센서(TC/RTD) 이상","He 쿨링 불량(척킹/He 문제 연동)","설비(PCW) 공급 온도 변화"],
+ actions:["L1 존별 온도·히터 출력(%) 로그 — 출력 포화 여부 확인","L1 칠러 공급/리턴 온도, 유량 확인","L2 센서 저항/신호 점검","L2 He 쿨링 상태 확인 (척킹/He 항목 참고)","L3 칠러 필터·펌프 정비, 히터/센서 교체"],
+ esc:"존 단선 의심 시 ESC 교체 영역 — 벤더 지원 요청.",
+ safety:"냉각수 라인 개방 시 감전(전원 차단), 고온 부품 화상 주의."},
+{id:"strike",mod:"rf",title:"플라즈마 점화 실패 (Strike fail) / 소등",
+ kw:["strike","점화","ignite","ignition","no plasma","플라즈마 안 켜","소등","extinguish","plasma off","plasma fail"],
+ sym:"점화 스텝에서 플라즈마 미형성, 또는 공정 중 소등.",
+ causes:["점화 조건(압력·전력·가스) 마진 부족","매처 초기 포지션 부적합","RF 생성기/케이블 문제","윈도우/라이너 상태 변화(PM 후)","압력 제어 불안정"],
+ actions:["L1 점화 스텝 압력/전력/매처 포지션 FDC 확인","L1 PM 직후인지, 특정 레시피에서만인지 확인","L2 매처 프리셋 확인/재설정","L2 생성기 출력 확인","L3 RF 경로 점검 (반사파 항목 참고)"],
+ esc:"",
+ safety:"RF OFF·LOTO 후 하드웨어 점검."},
+{id:"recovery",mod:"chamber",title:"PM 후 Recovery 실패 / 챔버 매칭 불량",
+ kw:["pm","웻클린","wet clean","recovery","리커버리","seasoning","시즈닝","매칭","matching","chamber matching","qual","퀄","chamber to chamber","챔버간"],
+ sym:"PM 후 퀄(ER/파티클/균일도) 불합격, 또는 챔버 간 결과 차이.",
+ causes:["시즈닝 부족","부품 체결 순서/토크, 신품 소모품 초기 특성","리크 또는 아웃개싱","RF 경로 재조립 시 접촉 상태 변화","하드웨어 리비전/부품 로트 차이 (매칭)"],
+ actions:["L1 PM 체크리스트/교체 부품 목록 재확인 (누락·역조립)","L1 leak-up rate, 베이스 압력 먼저 확인","L1 매처 포지션·Vdc를 PM 전과 비교","L2 시즈닝 추가 후 퀄 재측정 → 개선 추세 확인","L2 매칭 불량이면 FDC 파라미터 기준 챔버 대비 차이 항목 표로 정리","L3 의심 부품 재조립/교체"],
+ esc:"시즈닝 반복에도 개선 추세 없으면 하드웨어 원인으로 판단, 부품 단위 swap 테스트.",
+ safety:"PM 작업 전체 LOTO, 퍼지 확인."},
+{id:"transfer",mod:"transfer",title:"웨이퍼 이송 에러 (로봇/슬릿밸브/센서)",
+ kw:["robot","로봇","transfer","이송","handoff","핸드오프","slit valve","슬릿밸브","wafer present","센서","sensor","misplace","position","티칭","teach","blade","블레이드","load lock","로드락","broken wafer","파손"],
+ sym:"웨이퍼 감지 에러, 위치 오프셋, 슬릿밸브 인터락, 핸드오프 실패.",
+ causes:["로봇 티칭 위치 드리프트","웨이퍼 감지 센서 오염/정렬","슬릿밸브 실린더/센서 이상","리프트핀 높이 불일치","블레이드 패드 마모(미끄러짐)"],
+ actions:["L1 에러 발생 위치(어느 스테이션/핸드오프) 특정","L1 센터링 데이터/오프셋 추이 확인","L2 센서 클린·정렬 확인","L2 로봇 티칭/캘리브레이션 재확인","L3 블레이드 패드, 슬릿밸브 부품 교체"],
+ esc:"웨이퍼 파손 동반 시 즉시 정지 및 파편 회수.",
+ safety:"로봇 가동 영역 진입 시 인터락/LOTO, 티칭은 저속 모드."}
+];
+
+/* ── v2 보강: Instagram @etch.process 공개 강좌(EP.01~57, PARTS, 특별편; 공개 특허·논문 기반) 내용을 재정리 ── */
+BASE_KB.push(
+{id:"loadport-map",mod:"transfer",title:"Load Port 매핑 에러 / FOUP 도킹·도어 오픈 실패",
+ kw:["load port","로드포트","lp","foup","풋","mapping","매핑","slot","슬롯","double","겹침","cross","크로스","door","도어","latch","래치","e84","pio","oht","rfid","carrier id","dock","도킹","n2 purge"],
+ sym:"FOUP 안착/잠금/도어 오픈 단계에서 멈추거나, 매핑 결과가 빈 슬롯·이중 적재(Double)·비스듬히 걸침(Cross)으로 나옴. OHT 하역 시 핸드셰이크 에러.",
+ causes:["매핑 센서(투과형 Fiber) 오염·광축 틀어짐 → 오검출","실제 웨이퍼 이상: 이전 설비에서 비스듬히 적재, 두 장 겹침, 깨짐","FOUP 자체 문제(도어 래치 마모, 변형, 키네마틱 핀 안착 불량)","도킹 후 N2 치환·도어 흡착(진공) 불량","OHT↔Load Port E84(PIO) 신호 타임아웃 — 유선 커넥터/무선(적외선) 통신부 오염·간섭","RFID 리더 판독 실패"],
+ actions:["L1 같은 FOUP을 다른 Load Port에, 다른 FOUP을 같은 Load Port에 → FOUP 문제인지 Port 문제인지 분리","L1 매핑 결과 슬롯과 실제 FOUP 내부 육안 확인 (Cross/Double이 실제인지 오검출인지)","L1 E84 에러면 어느 신호 단계에서 끊겼는지 로그 확인, 다른 Port/OHT 동시 발생 여부 확인","L2 매핑 센서 렌즈·Fiber 끝단 클린, 광량/감도 재설정, 매핑 캘리브레이션","L2 도어 흡착 진공·래치 동작·N2 퍼지 유량 확인","L3 센서·Fiber 교체, 도어 메커니즘 정비, 레이저 레벨러로 OHT 센터링 재확인"],
+ esc:"실제로 Cross/깨짐이 확인되면 이전 공정 설비로 이력 추적(웨이퍼 손상 확산 방지).",
+ safety:"Load Port 도어/매퍼 구동부 끼임 주의 — 정비 시 인터락 확인.",
+ src:["EP.57 Load Port Mapping","Optic Sensor 편","특별편 웨이퍼 로딩·언로딩","FAB 01 OHT"]},
+{id:"awc",mod:"transfer",title:"AWC(웨이퍼 중심 보정) 한계 초과 / 웨이퍼 오프셋 알람",
+ kw:["awc","da","dynamic alignment","오프셋","offset","센터링","centering","보정","t r","teaching","티칭","정렬","aligner","얼라이너","puck","blade","블레이드","scratch test"],
+ sym:"VTM 로봇이 포트 통과 시 측정한 웨이퍼 중심 편차가 보정 한계를 넘어 알람. 반복되면 엣지 ER/CD 편차·비대칭 맵으로 이어짐.",
+ causes:["ATM 로봇이 Load Lock에 웨이퍼를 어긋나게 놓음 (ATM 티칭 틀어짐)","Aligner 정렬 불량","Load Lock 내부 웨이퍼 미끄러짐 (펌핑/벤트 시 기류, 패드 마모)","AWC 센서(포트 벽 위 투과형 레이저) 창/O-ring 윈도우 오염, 센서 캘리브레이션 틀어짐","Chamber 디척 시 웨이퍼 튐 → 회수 시 오프셋"],
+ actions:["L1 오프셋 로그를 방향(T/R)·구간별로 분석 — 특정 Load Lock/특정 Chamber에서만인지 확인","L1 Chamber 반출 시에만 크다면 디척 문제(디척킹 항목) 의심","L2 AWC 센서 창 클린 후 Sensor Calibration","L2 ATM 로봇 티칭 점검: 기준점, Level·Pitch·Roll, Blade 위치 → Scratch Test로 검증","L2 Load Lock slow-pump/slow-vent 설정, 웨이퍼 지지 패드 상태 확인","L3 블레이드 패드 교체, 로봇 재티칭"],
+ esc:"보정으로 감추지 말고 원인 구간을 찾을 것 — 보정 한계 근처에서 계속 운영하면 엣지 공정 편차로 나타남.",
+ safety:"로봇 티칭은 저속 모드·인터락 상태에서.",
+ src:["EP.32 Robot Wafer 보정(AWC, DA)","EP.33 ATM Robot Teaching","Optic Sensor 편"]},
+{id:"slit",mod:"transfer",title:"Slit Valve Open/Close 미감지 / 인터락 / O-ring 파티클",
+ kw:["slit","슬릿","slit valve","슬릿밸브","gate","게이트","open sensor","close sensor","인터락","interlock","cylinder","실린더","sol","솔레노이드","sol block","cda","공압","ffkm","o-ring"],
+ sym:"Slit Valve Open/Close 확인 신호가 안 들어와 로봇 진입 금지 또는 공정 시작 불가. 또는 Slit 부근 파티클.",
+ causes:["CDA 공급압 저하, Sol Valve(Pilot/Spool) 고착","실린더 위치 감지 자기 센서 위치 틀어짐/고장","Plate가 끝까지 안 닫힘 (O-ring 이물·변형, L-motion 기구 마모)","Plate Seal(FFKM) 라디칼 노출로 열화 → 파티클/리크","배선·커넥터 접촉 불량"],
+ actions:["L1 Open/Close 각각 소요 시간 트렌드 확인 — 점점 느려지면 CDA/실린더/Sol 문제","L1 CDA 공급 압력 확인","L2 Sol Block에서 수동 동작 테스트, 센서 LED 확인 및 센서 위치 재조정","L2 Close 상태 Leak(ROR) 확인","L3 Plate O-ring 교체, Sol Valve·실린더 교체 (Maintenance Door 구조면 TM 진공 유지한 채 정비 가능)"],
+ esc:"",
+ safety:"공압 잔압 배출 후 작업, Plate 동작부 손 끼임 주의.",
+ src:["EP.23 Slit Valve","PARTS 07 Sol Block","PARTS 02 Pneumatic Valve"]},
+{id:"drypump",mod:"vacuum",title:"Dry Pump Trip / 전류·온도 상승 (Powder 축적)",
+ kw:["dry pump","드라이펌프","backing","백킹","bp","mp","booster","부스터","pump trip","펌프 트립","powder","파우더","scrubber","스크러버","tmp","터보","turbo","foreline","포어라인","exhaust","배기"],
+ sym:"Dry Pump 전류·온도 상승 추세, Trip 발생 → TMP 인터락 정지, Chamber 다운.",
+ causes:["식각 부산물 Powder가 Rotor 단에 축적 → 부하 상승","N2 퍼지 유량 부족(부식성 가스 희석 부족)","펌프 몸체 온도 저하 → 부산물 응축","Foreline 막힘/히터 이상","Scrubber 측 배압 상승"],
+ actions:["L1 펌프 전류·온도 트렌드를 정상 대비 비교 — 상승 추세면 Trip 전에 교체 계획 수립","L1 Foreline 압력, TMP 출구 압력 확인 (수 Torr 넘으면 TMP 압축 붕괴 위험)","L2 N2 퍼지 유량·펌프 온도 설정 확인","L2 Foreline 히터 동작, Scrubber 배압 확인","L3 펌프 교체(오버홀), Foreline 클린"],
+ esc:"Trip 반복 시 TMP 손상 가능 — TMP 상태(전류·진동)도 같이 점검.",
+ safety:"펌프·포어라인 부산물은 독성·반응성 — 분해 전 충분한 퍼지, 가스 디텍터, 전용 PPE.",
+ src:["EP.22 Dry Pump","EP.14 Pumping·Venting"]},
+{id:"strip",mod:"chamber",title:"Strip(Ashing) 챔버 — Ashing Rate 저하 / 부식(Corrosion)",
+ kw:["strip","스트립","ash","ashing","애싱","asher","pr","포토레지스트","rps","remote plasma","리모트","corrosion","부식","hcl","passivation","패시베이션","h2o vapor","vapor","heater pedestal","outgas"],
+ sym:"PR/폴리머 잔류, Ashing Rate 모니터 저하, Metal 식각 후 배선 부식, FOUP 내 Outgassing에 의한 주변 웨이퍼 오염.",
+ causes:["RPS(원격 플라즈마) 출력·점화 이상, Baffle 오염","Heater Pedestal 온도 미달","H2O Vapor 공급 불량 — 기화기 이상, 배관 히터 재킷 고장으로 응축","O2/가스 유량 편차","Route상 Strip 스킵 설정 오류"],
+ actions:["L1 PM 후 PR 모니터 웨이퍼 전후 두께로 Ashing Rate 측정, 기준 대비 비교","L1 해당 Route가 Strip 적용 대상인지 확인","L2 Pedestal 온도(Temp Wafer 등으로 실측) 확인","L2 Vapor Delivery 유량, 배관 히터 온도 확인","L2 RPS 출력·점화 로그 확인","L3 Baffle 클린/교체, RPS 정비"],
+ esc:"부식 발생 시 대기 노출 시간(Q-time) 관리와 함께 즉시 공정 엔지니어 통보.",
+ safety:"고온 Pedestal 화상 주의, 할로겐 잔류물 노출 주의.",
+ src:["EP.21 Strip Chamber"]},
+{id:"fdc-alarm",mod:"chamber",title:"FDC Interlock / Warning·Fault Tolerance 초과로 Chamber 자동 Down",
+ kw:["fdc","svid","ecid","trace","트레이스","tolerance","톨러런스","warning","fault","폴트","alarm","알람","auto down","자동 다운","interlock","overlay","spc"],
+ sym:"공정 중 특정 파라미터가 Tolerance를 넘어 Warning(계속 진행) 또는 Fault(공정 중단/Chamber Down) 발생.",
+ causes:["실제 하드웨어 이상의 초기 징후 (RF·압력·유량·온도)","레시피/스텝 변경 후 Tolerance·Alarm Range 미갱신","센서 노이즈, 짧은 과도 구간(점화·스텝 전환)이 감시 구간에 포함됨","PM 후 정상 범위 자체가 이동(First wafer effect)"],
+ actions:["L1 어떤 SVID가 어느 스텝·몇 초에서 넘었는지 트레이스를 정상 웨이퍼 Overlay와 비교","L1 단발성인지 추세인지 확인 (같은 파라미터 최근 N장 트렌드)","L1 넘은 파라미터에 해당하는 항목(반사파, 압력, MFC, ESC 온도 등)으로 이동해 원인 진단","L2 과도 구간 오검출이면 감시 구간/Delay 조정 검토 (변경관리)","L2 레시피 변경 이력과 Tolerance 설정 일치 여부 확인"],
+ esc:"Tolerance를 넓혀서 알람을 끄는 것은 최후 수단 — 공정·설비 합의 필요.",
+ safety:"",
+ src:["EP.31 FDC, SVID, ECID","EP.48 Alarm Level"]}
+);
+
+// 기존 항목 보강 (키워드/원인/액션 추가)
+const SUPP={
+ "chuck-he":{kw:["electrode current","전극 전류","반사광","mesa"],
+  causes:["Focus Ring–ESC 틈으로 플라즈마가 파고들어 ESC 표면에 증착/침식 → 웨이퍼와 틈 증가 → He 누설 증가","쌍극(Bipolar) ESC 두 전극 전류 불균형 — 전극·유전층 이상 신호"],
+  actions:["L1 ESC Health 3종 신호 트렌드: ① 두 전극 전류 균형 ② Backside He 유량(정상 대비 % 증가) ③ 히터 배열 이상 → 정상 ESC 기준값과 단계별 비교","L2 He 유량이 점진 증가 추세면 Focus Ring 마모·틈 상태와 ESC 엣지 표면 점검"],
+  src:["EP.06 ESC","EP.54 ESC Health Check"]},
+ "temp":{kw:["temp wafer","온도 웨이퍼","multi zone","멀티존","micro heater","diode","다이오드"],
+  causes:["다중 존/마이크로 히터 배열에서 Diode 단락 → 해당 행/열 출력 저하","TC 신호에 RF 노이즈 유입 (RF 필터 이상)"],
+  actions:["L1 레시피 ESC 온도는 설정값일 뿐 — Temp Wafer로 실제 웨이퍼 온도 분포 측정해 존별 편차 확인","L2 히터 행/열별 출력·저항 점검으로 Diode 단락 위치 특정","L2 TC 신호 노이즈 시 RF 필터 확인"],
+  src:["EP.07 Chiller","EP.45 Temp Wafer","EP.53 Multi-zone ESC Heater","PARTS 13 TC"]},
+ "unif":{kw:["focus ring","포커스링","edge ring","엣지링","tilt","틸트","기울"],
+  causes:["Focus/Edge Ring 높이 감소 → 엣지 Sheath 처짐 → 이온 기울어짐(Tilt) → 엣지 CD/홀 기울기"],
+  actions:["L2 Moveable Edge Ring 구조면 Lift로 Ring 높이 보상, 수명 끝이면 Vent 없이 Carrier로 교체","L2 Focus Ring DC/RF 보상 기능이 있으면 Ring 소모량에 맞춰 보상값 확인"],
+  src:["EP.34 Moveable Edge Ring","EP.50 Focus Ring DC","EP.51 Focus Ring RF"]},
+ "cd-profile":{kw:["tilt","틸트","hole tilt","기울"],
+  causes:["압력 변화 → 플라즈마 밀도·Sheath·이온 방향성 변화 (압력 게이지 Zero Shift가 숨은 원인일 수 있음)","엣지 Ring 소모로 엣지에서만 프로파일 기울어짐"],
+  actions:["L2 CM 게이지 Zero 확인 (압력 판독 오차 → 실제 공정 압력 이동)"],
+  src:["EP.04 Sheath","EP.08 Etch Rate","EP.15 Capacitance Manometer"]},
+ "pressure":{kw:["valve count","밸브 카운트","apc","zero shift","제로","zero cal"],
+  causes:["CM 게이지 Diaphragm에 부산물 증착 → Zero Shift (Etch 특성상 게이지는 소모품)","APC(스로틀밸브)에 부산물 축적 → 같은 압력에 더 큰 개도(Valve Count) 필요"],
+  actions:["L1 APC Valve Count(개도) 트렌드 — 동일 레시피에서 상승하면 배기 쪽 오염/펌프 저하","L2 CM 게이지 Zero Cal: 출력 전압을 수동 0 V 조정 → 소프트웨어 Zero Cal. Zero Cal 마진 초과 시 교체","L2 공정 압력대에 맞는 Full Scale 게이지가 쓰이는지 확인"],
+  src:["EP.15 Capacitance Manometer","PARTS 15 Valve Count"]},
+ "leak":{kw:["virtual leak","가상 누설","outgassing","아웃개싱","he leak detector","rate of rise"],
+  causes:["Virtual Leak — 나사 구멍 등 좁은 틈에 갇힌 가스가 천천히 빠짐 (진공용 벤트 볼트 미사용)","Face Seal(VCR) 가스켓 재사용 또는 체결 토크 부족"],
+  actions:["L1 ROR 곡선: 계속 선형 증가=실누설, 점차 포화=아웃개싱/Virtual Leak","L2 상부/하부로 격리해 구간을 좁힌 뒤 He Leak Detector로 위치 특정","L3 VCR 가스켓은 신품 사용, 손 체결 후 규정 회전(1/8 회전 등)"],
+  src:["EP.30 Leak Check","EP.44 Outgassing","PARTS 01 Face Seal Fitting"]},
+ "mfc":{kw:["mfv","ror","conversion factor","line heater","라인 히터","bcl3","c4f8","frc","igs","stick"],
+  causes:["N2 교정값→실제 가스 Conversion Factor 설정 오류","저증기압 가스(BCl3, C4F8 등) 라인 히터 고장 → 응축으로 유량 불안정","FRC(Center/Edge 분배) 이상 → 균일도까지 영향","공압 밸브 NC 구조 — CDA 끊기면 닫힘 (CDA/Sol 문제가 유량 0으로 보임)"],
+  actions:["L2 Chamber ROR 또는 MFV(기준 탱크)로 실제 유량 검증, ±3% 내외 판정 기준(사이트 기준 우선)","L2 해당 가스 Conversion Factor 설정 확인","L2 저증기압 가스 라인 히터 온도 확인","L2 Sol Block/CDA 확인 (밸브 미개방)"],
+  src:["EP.13 Gas Box","EP.35 MFC Calibration","PARTS 03 MFC","PARTS 02 Pneumatic Valve"]},
+ "src-reflect":{kw:["cex","phase","위상","dummy load","더미 로드","power meter","13.56"],
+  causes:["두 Generator 간 위상 동기(CEX) 문제 → 간섭으로 반사파/불안정"],
+  actions:["L2 Generator 출력 검증: Matcher 대신 50 Ω Dummy Load + Power Meter로 실제 출력 측정 후 Factor 보정","L2 다중 Generator면 CEX(위상 동기) 연결·설정 확인"],
+  src:["EP.03 Source·Bias","EP.29 RF Generator","EP.36 RF Calibration"]},
+ "bias":{actions:["L2 Bias Generator도 Dummy Load로 출력 캘리브레이션 확인"],src:["EP.03 Source·Bias","EP.36 RF Calibration"]},
+ "endpoint":{kw:["quartz","sapphire","쿼츠","사파이어","carpet","spectrum","스펙트럼"],
+  causes:["창(Quartz/Sapphire)이 흐려져 신호 저하","펄스 플라즈마에서 신호 추출(Envelope) 설정 부적합"],
+  actions:["L1 스펙트럼 전체(Carpet)로 보며 Stop층 물질 파장 변화가 실제로 있는지 확인","L3 창 클린 또는 교체"],
+  src:["EP.56 End Point Detection"]},
+ "particle":{kw:["adder","before after","coating","코팅","y2o3","yf3","yof","yttria","이트리아","notch"],
+  causes:["Wall/Liner 코팅(Y2O3, YF3, YOF 등) 열화 → 코팅 성분 파티클 (EDX에 Y·F·Al 검출)"],
+  actions:["L1 Before/After 차이(Adder)로 측정 — Load Lock만, VTM까지, PM까지 구간을 누적해 공통부 vs Chamber 분리","L1 Lift Pin, Gate Valve, TMP Gate Valve 등 단위 동작만 반복한 웨이퍼로 원인 동작 특정","L1 Notch 기준 맵으로 발생 방향(몇 시 방향) 확인 → 해당 방향 부품 의심","L2 Review SEM/EDX로 성분 → 부품 매칭"],
+  src:["EP.17 Chamber Coating","EP.19 설비 Particle 측정","EP.25 Particle Inspection","EP.27 Review SEM·EDX"]},
+ "recovery":{kw:["abpm","first wafer","첫 장","wac","icc","acc","dummy","더미"],
+  causes:["First Wafer Effect — 새로 닦은 Wall이 라디칼을 흡수해 첫 웨이퍼들의 ER·균일도가 흔들림"],
+  actions:["L1 RF Time 도달 전이라도 Inline CD 이동·파티클 증가·OES 종료점 Shift가 보이면 ABPM(비정기 PM) 판단","L2 Dummy 웨이퍼로 양산 레시피 시즈닝 → FDC·OES를 PM 전 이력 및 타 Chamber와 대조","L2 Sample Wafer → Inline CD → Split Test 순서로 양산 Up","L2 웨이퍼 간 In-situ Clean(WAC/ICC 등) 스텝 정상 동작 확인"],
+  src:["EP.20 Chamber Clean·Seasoning","EP.39 시즈닝·첫 장 효과","SPECIAL Process Clean 원리"]},
+ "transfer":{src:["EP.24 Etch System","특별편 웨이퍼 로딩·언로딩","EP.47 Scheduler"]},
+ "er-drift":{src:["EP.08 Etch Rate","EP.20 Chamber Clean·Seasoning"]},
+ "strike":{src:["EP.02 플라즈마 점화","EP.05 CCP·ICP"]}
+};
+for(const e of BASE_KB){const s=SUPP[e.id];if(!s)continue;
+  if(s.kw)e.kw=[...e.kw,...s.kw]; if(s.causes)e.causes=[...e.causes,...s.causes];
+  if(s.actions){const ord=a=>(a.match(/^L([123])/)||[0,9])[1];e.actions=[...e.actions,...s.actions].sort((a,b)=>ord(a)-ord(b));}
+  if(s.src)e.src=s.src;}
+
+const LS_KEY="etchTS.myCases.v1";
+const store=(()=>{try{localStorage.setItem("__t","1");localStorage.removeItem("__t");return localStorage}catch{const m={};return{getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=v}}}})();
+// 내 케이스: Claude 계정(db, 본인만 열람)에 저장해 PC·휴대폰 동기화. db를 못 쓰는 환경(로컬 파일)은 브라우저 저장소 사용.
+let CASES=(()=>{try{return JSON.parse(store.getItem(LS_KEY)||"[]")}catch{return[]}})();
+let casesCol=null;
+const myCases=()=>CASES;
+function saveLocal(){try{store.setItem(LS_KEY,JSON.stringify(CASES))}catch{}}
+function refreshViews(){if(window._last)diagnose();if(!document.getElementById("tab-list").classList.contains("hidden"))renderList()}
+async function putCase(c){CASES=[...CASES.filter(x=>x.id!==c.id),c];saveLocal();
+  if(casesCol){try{await casesCol.doc(c.id).set(c)}catch(e){toast("계정에 저장하지 못했습니다. 이 기기에는 저장되어 있습니다.")}}}
+async function removeCase(id){CASES=CASES.filter(x=>x.id!==id);saveLocal();
+  if(casesCol){try{await casesCol.doc(id).delete()}catch(e){toast("계정에서 삭제하지 못했습니다.")}}}
+function setSync(t,ok){const el=document.getElementById("sync");if(!el)return;el.textContent=t;el.classList.toggle("ok",!!ok)}
+(async()=>{
+  if(!window.claude?.use){setSync("이 기기에만 저장");return}
+  setSync("동기화 연결 중…");
+  const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+  if(!db||!user){setSync("이 기기에만 저장");return}
+  const uid=await user.id();
+  casesCol=db.collection("data/users/"+uid);
+  const pending=[...CASES];let first=true;
+  const timer=setTimeout(()=>setSync("동기화 지연 — 이 기기 데이터 표시 중"),10000);
+  casesCol.onSnapshot(snap=>{
+    const remote=snap.docs.map(d=>d.data()).filter(c=>c&&c.title&&Array.isArray(c.kw));
+    if(first&&!snap.fromCache){first=false;clearTimeout(timer);
+      const ids=new Set(remote.map(r=>r.id));
+      (async()=>{for(const c of pending.filter(c=>!ids.has(c.id))){try{await casesCol.doc(c.id).set(c)}catch{}}})();
+      CASES=[...remote,...pending.filter(c=>!ids.has(c.id))];
+    }else if(!first){CASES=remote}
+    saveLocal();refreshViews();
+    if(!snap.fromCache)setSync("계정 동기화됨",true);
+  },()=>{clearTimeout(timer);setSync("동기화 끊김 — 이 기기에만 저장")});
+})();
+const allKB=()=>[...BASE_KB,...myCases().map(c=>({...c,mine:true}))];
+
+// UI init
+for(const sel of ["mod","a-mod"]){const s=document.getElementById(sel);for(const[k,v]of Object.entries(MODULES)){s.add(new Option(v,k))}}
+function moveInd(b){const i=document.querySelector(".tab-ind");i.style.width=b.offsetWidth+"px";i.style.transform=`translateX(${b.offsetLeft}px)`}
+requestAnimationFrame(()=>{const i=document.querySelector(".tab-ind");i.style.transition="none";moveInd(document.querySelector(".tabs button.active"));i.offsetWidth;i.style.transition=""});
+addEventListener("resize",()=>moveInd(document.querySelector(".tabs button.active")));
+document.addEventListener("change",e=>{if(e.target.matches(".step input")){const card=e.target.closest(".result");const all=card.querySelectorAll(".step input"),n=[...all].filter(x=>x.checked).length;const p=card.querySelector(".prog");p.textContent=`${n}/${all.length}`;p.classList.toggle("done",n===all.length)}});
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));moveInd(b);
+  ["diag","add","list"].forEach(t=>document.getElementById("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));
+  if(b.dataset.tab==="list")renderList();
+});
+
+function score(entry,q,mod,when){
+  let s=0,hits=[];
+  for(const k of entry.kw){const kk=k.toLowerCase().trim();if(!kk)continue;
+    const re=kk.length<=3&&/^[a-z0-9]+$/.test(kk)?new RegExp("\\b"+kk+"\\b"):null;
+    if(re?re.test(q):q.includes(kk)){s+=kk.length>3?3:2;hits.push(k)}}
+  if(q.includes(entry.title.toLowerCase()))s+=5;
+  if(mod&&entry.mod===mod)s+=4;
+  if(when==="pm"&&["recovery","leak","er-drift","particle"].includes(entry.id))s+=2;
+  if(when==="gradual"&&["er-drift","unif","particle","pressure"].includes(entry.id))s+=2;
+  if(when==="sudden"&&["arcing","chuck-he","dechuck","transfer","strike","loadport-map","slit","fdc-alarm"].includes(entry.id))s+=2;
+  if(when==="recipe"&&["cd-profile","endpoint","strike","src-reflect"].includes(entry.id))s+=2;
+  return{s,hits};
+}
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const TIERS={L1:"데이터 확인 · 비침습",L2:"진단 테스트 · 교정",L3:"하드웨어 개입 · 벤트 필요","":"기타"};
+const CHEV='<svg class="chev" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function renderEntry(e,sc,i,max){
+  const groups={};
+  (e.actions||[]).forEach(a=>{const m=a.match(/^(L[123])\s+(.*)$/);const lvl=m?m[1]:"";(groups[lvl]=groups[lvl]||[]).push(m?m[2]:a)});
+  const acts=["L1","L2","L3",""].filter(l=>groups[l]).map(l=>`<div class="tier"><div class="tier-label">${l?`<span class="lvl ${l}">${l}</span>`:""}${TIERS[l]}</div>${groups[l].map(t=>`<label class="step"><input type="checkbox"><span>${esc(t)}</span></label>`).join("")}</div>`).join("");
+  const total=(e.actions||[]).length,top=i===0;
+  const pct=sc&&max?Math.max(12,Math.round(sc.s/max*100)):0;
+  return `<details class="result${top?" top":""}" style="--i:${i}" ${top?"open":""}><summary>
+    <span class="rank">${i+1}</span>
+    <span><div class="s-title">${esc(e.title)}</div><div class="s-meta"><span class="tag">${esc(MODULES[e.mod]||e.mod)}</span>${e.mine?'<span class="tag mine">내 케이스</span>':""}${sc?sc.hits.slice(0,3).map(h=>`<span class="tag hit">${esc(h)}</span>`).join(""):""}</div></span>
+    <span class="s-right"><span class="prog">0/${total}</span>${sc?`<span class="meter" title="관련도 ${sc.s}"><i style="width:${pct}%"></i></span>`:""}${CHEV}</span>
+  </summary>
+  <div class="body"><p class="sym">${esc(e.sym)}</p>
+  <h4>원인 후보</h4><ul>${(e.causes||[]).map(c=>`<li>${esc(c)}</li>`).join("")}</ul>
+  <h4>액션아이템</h4>${acts}
+  ${e.esc?`<div class="callout esc"><b>에스컬레이션</b><span>${esc(e.esc)}</span></div>`:""}
+  ${e.safety?`<div class="callout safety"><b>안전</b><span>${esc(e.safety)}</span></div>`:""}
+  ${e.src?`<p class="muted" style="margin:12px 0 0">참고 강좌 · @etch.process ${e.src.map(esc).join(" · ")}</p>`:""}
+  ${e.mine?`<div class="btns"><button class="ghost" onclick="delCase('${esc(e.id)}',this)">이 케이스 삭제</button></div>`:""}
+  </div></details>`;
+}
+
+function diagnose(){
+  const q=document.getElementById("q").value.toLowerCase(),mod=document.getElementById("mod").value,when=document.getElementById("when").value;
+  const out=document.getElementById("results");
+  if(!q.trim()&&!mod){out.innerHTML='<div class="panel empty">증상을 입력하거나 모듈을 선택하세요.</div>';return}
+  const ranked=allKB().map(e=>({e,sc:score(e,q,mod,when)})).filter(x=>x.sc.s>0).sort((a,b)=>b.sc.s-a.sc.s).slice(0,5);
+  if(!ranked.length){out.innerHTML='<div class="panel empty">매칭되는 항목이 없습니다.<br>키워드를 바꾸거나(예: 반사파, He, 파티클, ER) 모듈을 선택해 보세요.<br>해결 후 \'내 케이스 추가\'로 등록하면 다음부터 잡힙니다.</div>';return}
+  const max=ranked[0].sc.s;
+  out.innerHTML=`<div class="results-head"><h2>원인 후보 ${ranked.length}개</h2><span class="muted">1순위부터 L1 단계로 좁혀가세요</span></div>`+ranked.map((x,i)=>renderEntry(x.e,x.sc,i,max)).join("");
+  window._last=ranked;
+}
+
+function copyPrompt(){
+  const q=document.getElementById("q").value.trim();if(!q){msg("증상을 먼저 입력하세요.");return}
+  const top=(window._last||[]).slice(0,3).map(x=>"- "+x.e.title).join("\n")||"- (없음)";
+  const p=`당신은 ICP 방식 conductor etch 장비(ICP 방식 도체 식각 장비) 트러블슈팅 전문가입니다.
+아래 증상에 대해 (1) 원인 후보를 가능성 순으로, (2) 비침습 데이터 확인 → 진단 테스트 → 하드웨어 개입 순서의 액션아이템, (3) 에스컬레이션 기준, (4) 안전 주의사항을 제시하세요. 확실하지 않은 장비 고유 사양은 추측하지 말고 '공식 매뉴얼 확인 필요'로 표시하세요.
+
+[모듈] ${MODULES[document.getElementById("mod").value]||"미지정"}
+[발생 시점] ${document.getElementById("when").selectedOptions[0].text}
+[증상]
+${q}
+[로컬 진단기 1차 후보]
+${top}`;
+  navigator.clipboard.writeText(p).then(()=>msg("복사됨 — 회사 승인된 AI 도구에만 붙여넣으세요. 기밀(레시피 수치, 장비 S/N 등)은 제거 후 사용."))
+    .catch(()=>{const o=document.getElementById("promptOut");o.value=p;o.hidden=false;o.focus();o.select();msg("자동 복사가 막혀 아래 칸에 프롬프트를 선택해 두었습니다. 길게 눌러 복사하세요.")});
+}
+function msg(t){const m=document.getElementById("msg");m.textContent=t;setTimeout(()=>m.textContent="",6000)}
+
+function addCase(){
+  const g=id=>document.getElementById(id).value.trim();
+  if(!g("a-title")||!g("a-kw")){document.getElementById("a-msg").textContent="제목과 키워드는 필수입니다.";return}
+  const c={id:"my-"+Date.now(),mod:g("a-mod"),title:g("a-title"),kw:g("a-kw").split(",").map(s=>s.trim()).filter(Boolean),
+    sym:g("a-sym"),causes:g("a-causes").split("\n").map(s=>s.trim()).filter(Boolean),actions:g("a-actions").split("\n").map(s=>s.trim()).filter(Boolean),esc:g("a-esc"),safety:""};
+  putCase(c);
+  ["a-title","a-kw","a-sym","a-causes","a-actions","a-esc"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("a-msg").textContent=casesCol?"저장됨. 다른 기기에도 동기화됩니다.":"저장됨. 진단 시 함께 검색됩니다.";
+}
+// confirm() 대신 두 번 탭으로 삭제 (Artifact 뷰어는 confirm 대화상자를 막음)
+function delCase(id,btn){
+  if(btn&&btn.dataset.armed!=="1"){btn.dataset.armed="1";btn.textContent="한 번 더 누르면 삭제";setTimeout(()=>{if(btn.isConnected){btn.dataset.armed="";btn.textContent="이 케이스 삭제"}},3000);return}
+  removeCase(id);diagnose();
+}
+async function exportKB(){
+  const data=JSON.stringify(myCases(),null,2);
+  try{const dl=window.claude?.use?await claude.use("downloads"):null;
+    if(dl){await dl.save({filename:"etch-my-cases.json",data});return}}catch(e){toast("내보내기를 취소했거나 저장하지 못했습니다.");return}
+  const b=new Blob([data],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="etch-my-cases.json";a.click();
+}
+function importKB(ev){const f=ev.target.files[0];if(!f)return;f.text().then(t=>{try{const arr=JSON.parse(t);if(!Array.isArray(arr))throw 0;
+  const ids=new Set(myCases().map(c=>c.id));const add=arr.filter(c=>c&&c.title&&Array.isArray(c.kw)&&!ids.has(c.id));
+  add.forEach(putCase);toast(`케이스 ${add.length}개를 가져왔습니다.`)}catch{toast("올바른 JSON 형식이 아닙니다.")}finally{ev.target.value=""}})}
+function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove("show"),3500)}
+function renderList(){
+  document.getElementById("kbtable").innerHTML="<tr><th>항목</th><th>모듈</th><th>키워드</th></tr>"+allKB().map(e=>`<tr><td>${esc(e.title)}${e.mine?'<span class="tag mine">내 케이스</span>':""}</td><td>${esc(MODULES[e.mod]||e.mod)}</td><td class="muted">${esc(e.kw.join(", "))}</td></tr>`).join("");
+}
+document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))diagnose()});
+</script>
+<div id="toast" role="status" aria-live="polite"></div>
+
+
+<script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></body>
+</html>
